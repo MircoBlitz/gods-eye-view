@@ -2,13 +2,13 @@
 
 Docker image and Unraid Community Applications template for [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view).
 
-This source prepares the upstream `v0.4.0` application at commit `1bfcd6603025ec744aefcaa75e7ef824ea7f084d`. The source archive is checksum-verified during the build. CI is configured to validate AMD64 and ARM64 without publishing; a separate manual workflow performs an approved release.
+This source packages the upstream `v0.4.0` application at commit `1bfcd6603025ec744aefcaa75e7ef824ea7f084d`. The source archive is checksum-verified during the build. CI is configured to validate AMD64 and ARM64 without publishing; a separate manual workflow performs an approved release.
 
 ## Status
 
-v0.4.0 is a local release preparation, not a published update. Both architecture builds, native ARM64 HTTP/security and lifecycle checks, and the production build passed. The unchanged full unit suite subsequently passed from a genuine upstream tag checkout, including its Git-history-dependent checks and allocation probes. Bounded live keyless browser checks passed, but German language loading failed in both this image and the unchanged official v0.4.0 development container. That upstream dev-server limitation remains unresolved. Native AMD64 CI, candidate publication/verification, promotion and the owner's Unraid deployment test remain release gates. See [test results](docs/test-results.md) for exact results and limitations.
+Release `0.4.0-unraid.1` is available for AMD64 and ARM64. The tested image was promoted unchanged to `latest`, and the matching Community Applications template is published. Native AMD64 CI and the published ARM64 image checks passed. The [test results](docs/test-results.md) list what was verified. Installation on the owner's Unraid server has not been tested.
 
-The published image and Community Applications template still advertise `0.3.0-unraid.1`. Do not publish the local v0.4.0 template before the new image is validated and promoted.
+**Known v0.4.0 issue:** Switching to German can leave the interface in English. We reproduced this in Helium with both this image and the unchanged upstream development container. Other browsers and languages were not verified.
 
 Upstream now includes an official Dockerfile and Compose setup. That setup builds from a checkout and is aimed at a loopback-bound personal installation. No usable published application-image reference was identified in the inspected v0.4.0 release, README, Compose or CI files, so this repository continues to build the image used by the Unraid template.
 

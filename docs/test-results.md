@@ -1,5 +1,15 @@
 # Test results
 
+## v0.4.0 published release — 2026-12-04
+
+`0.4.0-unraid.1` is published for AMD64 and ARM64. The same image manifest was promoted to `latest`. The release was approved with the upstream German-language issue described below.
+
+- Packaging source: `b56a8975eb167150714e0a19c231e5a80e50098c`.
+- [Container CI](https://github.com/MircoBlitz/gods-eye-view/actions/runs/47317840167) passed, including native AMD64 startup and security checks and builds for both architectures.
+- [Candidate publication](https://github.com/MircoBlitz/gods-eye-view/actions/runs/47318477803) and [manifest promotion](https://github.com/MircoBlitz/gods-eye-view/actions/runs/47318958945) passed. Anonymous registry requests resolved `latest`, `0.4.0-unraid.1` and `sha-b56a897` to `sha256:c13a41a11044016e86009313663c9799d35c502df0eac628bdd58fffe0523a1a`.
+- An anonymous exact-digest ARM64 pull succeeded. The published image ran as UID 1000 with app version `0.4.0` and passed Docker health, root HTTP and expected keyless provider checks at first start, after restart and after recreation. No paid provider calls or deployment took place. The published artifact was not retested in a browser or run on AMD64.
+- The [Community Applications template](https://github.com/MircoBlitz/unraid-community-apps/commit/9b14a263969a48cdf9d8e19ff42941147897fa6e) includes the German-language warning. Public XML and icon bytes matched the local files. The owner's Unraid installation test is still outstanding.
+
 ## v0.4.0 local preparation — 2026-12-04
 
 Local source preparation only. No commit, source push, registry write, manifest promotion, Community Applications publication or Unraid deployment was performed. No provider credential or paid call was used. The existing published v0.3.0 release below is not evidence for v0.4.0.
