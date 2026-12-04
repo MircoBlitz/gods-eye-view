@@ -1,5 +1,62 @@
 # Test results
 
+## v0.4.0 local preparation — 2026-12-04
+
+Local source preparation only. No commit, source push, registry write, manifest promotion, Community Applications publication or Unraid deployment was performed. No provider credential or paid call was used. The existing published v0.3.0 release below is not evidence for v0.4.0.
+
+Source: `v0.4.0`, commit `1bfcd6603025ec744aefcaa75e7ef824ea7f084d`, returned directly by GitHub's tag-ref API. Downloaded commit-archive SHA-256: `4da8aa49f2d3ee3dd8e31e6f6dd3e9f86fdcce223b1ac95d28a44259b086c718`; both image builds verified it.
+
+| Check | Actual result |
+|---|---|
+| XML and workflows | Both XML files and all three workflow YAML files parsed; bridge/non-privileged settings, empty optional keys and absence of gateway trust asserted |
+| ARM64 build | Exit 0, native Docker Desktop ARM64; app 0.4.0, Node v24.23.0, UID 1000, only port 4173, unchanged `npm run dev`, HTTP health check |
+| AMD64 build | Exit 0 under local emulation; app 0.4.0 and Node v24.23.0 inspected with x64 Node; no AMD64 server/browser runtime test |
+| Upstream doctor and module boundaries | Both exit 0 unchanged |
+| Unchanged upstream unit suite | Follow-up exit 0 from genuine upstream tag checkout and `origin/main`: 19,276 passed, 0 failed, 16 skipped including serialized allocation probes. Initial archive-only failure retained below |
+| Separate serialized allocation probes | Exit 0; 1 focus-allocation test and 14 world-overlay allocation tests passed using the upstream runner's flags |
+| Upstream production build | Exit 0; large-chunk warning |
+| ARM64 health and lifecycle | Compose native `--wait` reached healthy at initial startup, after restart and after force-recreation; each stage passed the same 74 HTTP checks, exit 0 |
+| Provider Settings | Status and key writes refused from outside the container, including spoofed localhost Host/Origin; no gateway trust enabled |
+| Provider admission | Google, Mapillary, Gemini token, both typed-chat routes, OpenAQ and News refused tested foreign/opaque Origin, cross-site, forwarding-header and foreign-Host requests |
+| Missing-key states | Mapillary unconfigured/tiles 503; Google empty unconfigured results; Gemini token and both chats 503 for admitted requests; chats/token without Origin 403; OpenAQ 428 `no_key`; Local News 503 `no_key` for `worldnewsapi` |
+| Static-file boundary | `.env.example` and non-secret sentinel fixtures in `.env.validation-sentinel`, `.gev-cache`, `.gev-logs` and `dist` refused with 403 through normal and `/@fs/app/...` paths; fixtures are test doubles, not provider functionality |
+| New CI shell checks | Both newly added/expanded chat and provider-boundary steps executed unchanged inside the ARM64 test container, exit 0; workflow YAML parsing is not a GitHub Actions run |
+| Real browser | Follow-up completed all three welcome steps; keyless Esri globe, 6,447 aircraft, 1,308 satellites, 82 earthquakes and 750 radio-directory entries observed. Context and the 96-entry Data Library rendered; OpenAQ showed KEY REQUIRED. German locale loading failed; no console-clean verdict |
+| Credential-pattern checks | No matching private-key/GitHub/OpenAI/Google token patterns in 14 packaging/documentation/workflow files or the final 1,160-byte container log; heuristic, not a comprehensive audit |
+| Exposure and storage | Test port bound only to `127.0.0.1:44173`; container non-privileged with no mounts. No LAN test exposure or persistent application data |
+
+### Failures and coverage limits
+
+The unit environment added Bash and Git only to a disposable container, then ran as `node` with an empty Git repository for upstream file discovery. `src/render/noCesiumOutsideRender.test.mjs` (allow-list only shrinks) and `src/render/viewerAccess.test.mjs` (record only shrinks) failed at `git merge-base HEAD origin/main` because `HEAD` did not exist. The suite therefore stopped before its serialized allocation phase. Running the two unchanged allocation files separately does not turn the full-suite failure into a pass. During that initial run no history was fetched and no baseline commit was fabricated. A later accidental restart of the already-finished unit container was stopped (exit 137); it supplies no additional test verdict.
+
+The first HTTP harness aborted on a 30-second camera-catalog timeout while checking an extra route. The final harness was narrowed to the documented provider boundaries and passed at all three lifecycle stages; it does not establish camera-catalog availability or playback.
+
+Camofox could not open the local address (500). Headless Helium rendered the welcome/globe, but one uppercase welcome wait and one loading-screen visibility predicate timed out; early panel clicks were covered by the loading screen, and later text-selector clicks did not resolve. Final screenshot and DOM confirm rendering only. No console-clean verdict, completed welcome flow, language change, live flight/satellite/earthquake counts, Rail/Data Library interaction, Stories playback, hardware WebUSB or configured-provider E2E is claimed. Lifecycle checks repeat HTTP behavior, not browser flows.
+
+### Authorized follow-up — 2026-12-04
+
+The two monotonicity tests were inspected before fetching history. Both require the genuine merge base with `origin/main`; only a baseline file's confirmed absence permits an upstream skip. A disposable shallow checkout fetched only the official `v0.4.0` tag and default `main` from `https://github.com/bilawalsidhu/gods-eye-view.git`. Tag/HEAD was `1bfcd6603025ec744aefcaa75e7ef824ea7f084d`; `origin/main` was `f160718889d425112ba25250539384a779de8895`, eight commits ahead according to GitHub's compare API. Deepening main to nine commit levels established the genuine merge base at the tag. No baseline refs/commits were invented and no local packaging history or feature branches were accessed.
+
+The real checkout, including its genuine Git metadata, was copied into a disposable container based on the unchanged packaging image. Bash and Git were added only there; tests ran as `node`, with Node v24.23.0, using `GEV_REQUIRE_ALLOCATION_GATE=1 npm test`. Container exit was 0. Ordinary tests reported 19,261 passed, 0 failed, 16 skipped; the same runner then passed 1 focus-allocation and 14 world-overlay allocation tests. Total passed was 19,276. This successful follow-up resolves the initial archive-environment failures without rewriting their earlier result.
+
+The unchanged package image ran natively on ARM64 with only `127.0.0.1:44173` published. Headless Helium completed the three welcome pages through ENTER KEYHOLE. The live UI and console reported 6,447 aircraft, 1,308 satellites and 82 USGS earthquakes; enabling Radio populated 750 directory entries and Context lists without playing a stream. OpenAQ visibly reported KEY REQUIRED without credentials. Opening Data Library displayed 96 entries with provider/license information; no library dataset was added or fetched as a functional test. A screenshot visually confirmed the globe, map marks, layer controls and Context after reload. These observations are bounded live keyless-path coverage, not an exhaustive provider or new-feature E2E.
+
+The browser's uncaught-error list was empty, but its console logged failed dynamic imports of `/src/i18n/locales/de.json?import` during automatic German selection and an explicit German-picker attempt. The UI stayed English, including after a normal reload. The file existed in the image; both curl and a browser fetch subsequently returned HTTP 200 JavaScript (299,471 characters), and captured module requests also reported 200. That initial observation did not establish the cause. The targeted comparison below subsequently reproduced it in unchanged upstream defaults. German switching failed this browser validation and needs an upstream resolution or explicit acceptance before release. Expected missing-Google-key fallback warnings are separate from that error. Container logs also recorded Taiwan camera download failure with Highway Bureau fallback and an Estonian Tarktee timeout; those are external-source availability observations, not proof of a build regression. Radio directory success does not prove audio playback, and no camera stream was played.
+
+Stories playback, Rail operation, timeline scrubbing, configured providers, other languages and hardware WebUSB remain untested. The historical initial-browser limitations above are superseded only for the specific welcome, keyless-layer, Context and Data Library paths exercised in this follow-up. No publication or deployment evidence follows from these local tests.
+
+### Targeted German-locale comparison — 2026-12-04
+
+Both the unchanged packaging Dockerfile and the official v0.4.0 Dockerfile built successfully on ARM64. The official image retained its pinned Node v24.22.2 Debian base and `node scripts/docker-start.mjs` launcher, including its default gateway trust; the packaging image retained Node v24.23.0 Alpine and `npm run dev`, with no gateway trust. Both were keyless, mount-free test containers, published only on `127.0.0.1:44173` and `127.0.0.1:44174`. No auth policy, dependency versions or source were patched. This compares the official Dockerfile/default launcher, not a local host-native startup or the full source-bind-mounted Compose workflow.
+
+Fresh headless Helium contexts opened `/?lang=de` on each server. On both, the actual app loader `setLocale('de')` rejected with `TypeError: Failed to fetch dynamically imported module`; `<html lang>` remained `en`, and the console logged `[i18n] the page language failed to load`. Fresh documents against the subsequently warm servers reproduced the same rejection on both sides, without source changes or HMR edits. This is not explained by a transient cold optimizer or stale page alone.
+
+The exact module path was `/src/i18n/locales/de.json?import`. Both servers returned HTTP 200, `Content-Type: text/javascript`, and 299,471 JavaScript characters. The served `/src/i18n/index.js` retained `de: () => import("/src/i18n/locales/de.json?import", { with: { type: 'json' } })`. Diagnostic imports of that same URL with the JSON type attribute failed in both browsers; importing it as JavaScript without that attribute succeeded in both, returning 4,453 dictionary entries and `ADD` equal to `HINZUFÜGEN`. These diagnostic controls did not change the app loader or constitute a working UI fix. They isolate the JSON-typed import of Vite's JavaScript response as the failing path in the tested engine; HTTP 200 alone does not establish a usable JSON module.
+
+The German dev-server failure therefore reproduces with genuine upstream v0.4.0 defaults as well as this packaging. It is not introduced solely by the Alpine base, newer Node patch or Unraid launcher choice. Scope remains this headless Helium engine and development-server path: other browsers, other locale catalogs and a browser test of production-built locale chunks were not covered. No broad fix or dependency change was made. Both builds, health readiness and diagnostic browser commands completed successfully; the expected locale-rejection results remain functional failures, not passing locale tests. Test-owned containers, images, source archive/tree and browser captures were removed; all three comparison browser sessions closed successfully.
+
+Release recommendation: the full unit-suite gate and bounded core keyless-browser gap are now cleared. Keep v0.4.0 unpublished until the German-language failure is resolved or explicitly accepted, native AMD64 CI passes, and remaining feature-coverage limits are accepted. Then publish and anonymously verify an immutable candidate, promote that exact digest, publish the matching Community Applications template, and have the owner test the final artifact on Unraid. None of those publication/deployment checks was performed here.
+
 ## v0.3.0 published release — 2026-10-28
 
 Release `0.3.0-unraid.1` is published for AMD64/ARM64 and promoted to `latest` without rebuilding. The following evidence supersedes the publication gates from local preparation below. No private or paid provider credential was used, and no Unraid deployment test was performed.
