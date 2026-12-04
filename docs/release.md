@@ -12,7 +12,7 @@ Publication is separate from ordinary CI. Source pushes, candidate publication a
 
 ## Publish and verify a candidate
 
-Run the manual **Publish container** workflow on the reviewed source with an immutable release identifier such as `0.2.1-unraid.1`.
+Run the manual **Publish container** workflow on the reviewed source with an immutable release identifier such as `0.4.0-unraid.1`.
 
 It publishes one AMD64/ARM64 candidate manifest under the entered version and the source commit SHA tag. It does not change `latest`.
 

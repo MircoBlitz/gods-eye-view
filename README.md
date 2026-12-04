@@ -2,17 +2,19 @@
 
 Docker image and Unraid Community Applications template for [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view).
 
-This source packages the upstream `v0.3.0` application at commit `72eb3fdc739991a1286b7f1251de908e9744bb2a`. The source archive is checksum-verified during the build. CI is configured to validate AMD64 and ARM64 without publishing; a separate manual workflow performs an approved release.
+This source prepares the upstream `v0.4.0` application at commit `1bfcd6603025ec744aefcaa75e7ef824ea7f084d`. The source archive is checksum-verified during the build. CI is configured to validate AMD64 and ARM64 without publishing; a separate manual workflow performs an approved release.
 
 ## Status
 
-Release `0.3.0-unraid.1` is published for AMD64/ARM64 and promoted unchanged to `latest`. Native AMD64 CI passed; an anonymous pull of the published artifact and native ARM64 health, HTTP/provider-security, restart and recreation checks passed. Local preparation also covered unit/build and keyless WebUI checks, but some test harness runs failed; the published artifact was not browser-tested or runtime-tested on AMD64. The matching Community Applications template is published and its public XML verified. The owner's Unraid deployment test remains outstanding. See [test results](docs/test-results.md) for workflow links, the image digest, and test limitations.
+v0.4.0 is a local release preparation, not a published update. Both architecture builds, native ARM64 HTTP/security and lifecycle checks, and the production build passed. The unchanged full unit suite subsequently passed from a genuine upstream tag checkout, including its Git-history-dependent checks and allocation probes. Bounded live keyless browser checks passed, but German language loading failed in both this image and the unchanged official v0.4.0 development container. That upstream dev-server limitation remains unresolved. Native AMD64 CI, candidate publication/verification, promotion and the owner's Unraid deployment test remain release gates. See [test results](docs/test-results.md) for exact results and limitations.
 
-Upstream now includes an official Dockerfile and Compose setup. That setup builds from a checkout and is aimed at a loopback-bound personal installation. No usable published application-image reference was identified in the inspected v0.3.0 release files, so this repository continues to build the image used by the Unraid template.
+The published image and Community Applications template still advertise `0.3.0-unraid.1`. Do not publish the local v0.4.0 template before the new image is validated and promoted.
+
+Upstream now includes an official Dockerfile and Compose setup. That setup builds from a checkout and is aimed at a loopback-bound personal installation. No usable published application-image reference was identified in the inspected v0.4.0 release, README, Compose or CI files, so this repository continues to build the image used by the Unraid template.
 
 ## What works without keys
 
-The app starts without an account or API key. Its keyless paths include Esri satellite imagery with OSM fallback, flights, military traffic, satellites, earthquakes, public camera packs, radio, launches, bikeshare, simulated road traffic, and Panoramax/KartaView Street Level imagery. Optional providers add photorealistic 3D, Google places/geocoding, Mapillary, voice, ships, fires, Ontario 511 cameras, and live traffic-flow speeds. Individual live feeds remain subject to provider availability and terms.
+The app starts without an account or API key. Its keyless paths include Esri satellite imagery with OSM fallback, flights, military traffic, satellites, earthquakes, public camera packs, radio, launches, bikeshare, simulated road traffic, and Panoramax/KartaView Street Level imagery. v0.4.0 adds an Omnibar, Context panel, Stories, a shared timeline, more languages, Rail and a Data Library. Optional providers add photorealistic 3D, Google places/geocoding, Mapillary, voice and typed chat, ships, fires, worldwide OpenAQ air quality, Local News, Ontario 511 cameras, and live traffic-flow speeds. Individual live feeds remain subject to provider availability and terms.
 
 ## Install on Unraid
 
@@ -40,7 +42,15 @@ Use it only on a trusted LAN/VPN or behind a separately reviewed authenticated r
 
 `GOOGLE_MAPS_API_KEY`, `CESIUM_ION_TOKEN`, and `MAPILLARY_CLIENT_TOKEN` are deliberately delivered to the browser. Treat them as public client credentials and restrict them at their providers. Use `GOOGLE_MAPS_SERVER_API_KEY` for server-side Places/geocoding rather than relying on a referrer-restricted browser key. Gemini and the other configured private provider keys remain server-side.
 
-See [security](docs/security.md) and upstream's [SECURITY.md](https://github.com/bilawalsidhu/gods-eye-view/blob/v0.3.0/SECURITY.md).
+See [security](docs/security.md) and upstream's [SECURITY.md](https://github.com/bilawalsidhu/gods-eye-view/blob/v0.4.0/SECURITY.md).
+
+## v0.4.0 upgrade notes
+
+Air quality now requires `OPENAQ_API_KEY`; Canada's previous keyless AQHI source is retired. Local News requires `WORLDNEWSAPI_KEY` and the provider's prior written caching permission. Conflict News uses keyless GDELT. Nominatim is disabled unless an authorized `NOMINATIM_URL` is explicitly configured; Photon and bundled place packs remain available.
+
+The search box no longer filters text it guesses is private. Treat text entered there as input to place suggestions, search and Ask GEV. Typed chat sends conversations to the selected configured OpenAI or Gemini provider and can consume its quota. Its separate per-client throttle inherits the corresponding provider cap unless explicitly overridden.
+
+Operator/Cyber layouts and the Snow preset are removed; upstream maps older saved views to replacement styles. Rail path/schedule packs are optional and are not built into this image. Hardware WebUSB, configured providers, Stories playback and the full new feature set require their own functional validation; source availability is not proof they work on Unraid.
 
 ## Image behavior
 

@@ -40,7 +40,7 @@ jobs:
         run: docker build --tag gods-eye-view:test .
 
       - name: Start keyless test container
-        run: docker run --detach --name gods-eye-view-test --publish 4173:4173 gods-eye-view:test
+        run: docker run --detach --name gods-eye-view-test --publish 127.0.0.1:4173:4173 gods-eye-view:test
 
       - name: Wait for health
         run: |
@@ -74,7 +74,7 @@ jobs:
           test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' http://127.0.0.1:4173/api/setup/status)" = 403
           test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -H 'Origin: http://foreign.invalid' -H 'Content-Type: application/json' --data '{}' http://127.0.0.1:4173/api/realtime/token)" = 403
 
-      - name: Verify v0.3.0 keyless provider behavior
+      - name: Verify v0.4.0 keyless provider behavior
         run: |
           test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -H 'Origin: http://127.0.0.1:4173' -H 'Content-Type: application/json' --data '{}' http://127.0.0.1:4173/api/setup/keys)" = 403
           test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -H 'Content-Type: application/json' --data '{}' http://127.0.0.1:4173/api/gemini/token)" = 403
@@ -85,9 +85,21 @@ jobs:
           curl --fail --silent --show-error 'http://127.0.0.1:4173/api/google/geocode?address=London' | python3 -c 'import json, sys; body = json.load(sys.stdin); assert body["configured"] is False and body["results"] == []'
           curl --fail --silent --show-error 'http://127.0.0.1:4173/api/google/reverse-geocode?lat=51.5&lon=-0.1' | python3 -c 'import json, sys; body = json.load(sys.stdin); assert body["configured"] is False and body["results"] == []'
 
-      - name: Verify new provider request boundaries
+      - name: Verify v0.4.0 chat and missing-key behavior
         run: |
-          for path in /api/mapillary/status '/api/google/geocode?address=London' '/api/google/reverse-geocode?lat=51.5&lon=-0.1'; do
+          for path in /api/openai/chat /api/gemini/chat; do
+            test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -H 'Content-Type: application/json' --data '{}' "http://127.0.0.1:4173$path")" = 403
+            test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -H 'Origin: http://127.0.0.1:4173' -H 'Content-Type: application/json' --data '{}' "http://127.0.0.1:4173$path")" = 503
+            for header in 'Origin: http://foreign.invalid' 'Origin: null' 'Sec-Fetch-Site: cross-site' 'X-Forwarded-For: 192.0.2.1' 'Forwarded: for=192.0.2.1' 'Host: foreign.invalid'; do
+              test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -H 'Content-Type: application/json' -H "$header" --data '{}' "http://127.0.0.1:4173$path")" = 403
+            done
+          done
+          test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' http://127.0.0.1:4173/api/air-quality/openaq)" = 428
+          test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' 'http://127.0.0.1:4173/api/news/feed?at=51.5,-0.1')" = 503
+
+      - name: Verify provider request boundaries
+        run: |
+          for path in /api/mapillary/status '/api/google/geocode?address=London' '/api/google/reverse-geocode?lat=51.5&lon=-0.1' /api/air-quality/openaq '/api/news/feed?at=51.5,-0.1'; do
             test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -H 'Origin: http://foreign.invalid' "http://127.0.0.1:4173$path")" = 403
             test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -H 'Origin: null' "http://127.0.0.1:4173$path")" = 403
             test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -H 'Sec-Fetch-Site: cross-site' "http://127.0.0.1:4173$path")" = 403

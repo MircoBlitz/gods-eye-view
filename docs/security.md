@@ -12,9 +12,13 @@ Configure optional keys through Unraid environment variables. Unraid stores cont
 
 - `GOOGLE_MAPS_API_KEY`, `CESIUM_ION_TOKEN`, and `MAPILLARY_CLIENT_TOKEN` are client-visible by upstream design. Apply their provider-supported restrictions and quotas; masking the template field does not keep the value out of browsers.
 - Use a separate `GOOGLE_MAPS_SERVER_API_KEY` for Places, geocoding, and Street View Static with server-IP/API restrictions. Without it, upstream falls back to the browser key; referrer-restricted keys cannot serve those server-side Google requests.
-- OpenAI, Gemini, Ontario 511, AISStream, FIRMS, TomTom, OpenSky, and Launch Library credentials remain server-side.
+- OpenAI, Gemini, OpenAQ, World News API, Ontario 511, AISStream, FIRMS, TomTom, OpenSky, and Launch Library credentials remain server-side.
 - Anyone who can reach the app can still trigger server-side provider calls.
-- OpenAI, Gemini, and Google request limits are process-local guards, reset on restart, and are not billing caps. The TomTom counter is disk-backed only in the disposable container layer and resets on recreation.
+- OpenAI, Gemini, and Google request limits, including the separate typed-chat windows, are process-local guards, reset on restart, and are not billing caps. The TomTom counter is disk-backed only in the disposable container layer and resets on recreation.
+
+Typed chat sends conversation content to the selected configured OpenAI or Gemini provider. It requires same-site Origin, but that is not user authentication. The Omnibar no longer suppresses text it guesses is private; avoid entering sensitive text into suggestions, search or Ask GEV.
+
+World News API requires prior written permission for the caching upstream performs. Optional providers and Data Library entries retain their own licenses and terms. Nominatim is disabled unless an authorized endpoint is explicitly configured.
 
 Do not publish credentials in this repository, screenshots, logs, or support requests.
 
